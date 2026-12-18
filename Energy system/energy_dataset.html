@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Dataset | Digital Twin</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* FULL-WIDTH STANDALONE DATASET PAGE
+           Override the dashboard layout from style.css.
+           This page has no sidebar, so the content must use the entire viewport. */
+        html, body {
+            width: 100%;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+
+        .app-shell {
+            display: block !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .main-content.standalone-dataset {
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .main-content.standalone-dataset .topbar {
+            width: 100% !important;
+        }
+
+        .main-content.standalone-dataset .page-container {
+            width: 100% !important;
+            max-width: none !important;
+            box-sizing: border-box;
+        }
+
+        /* Dataset-page additions. The main visual system comes from style.css. */
+        .dataset-page {
+            min-height: calc(100vh - 76px);
+        }
+
+        .dataset-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .dataset-button {
+            padding: 9px 13px;
+            color: #9deaff;
+            background: rgba(36,200,255,.06);
+            border: 1px solid rgba(36,200,255,.2);
+            border-radius: 7px;
+            font-size: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .dataset-button:hover {
+            background: rgba(36,200,255,.11);
+            border-color: rgba(36,200,255,.38);
+        }
+
+        .dataset-button.primary {
+            color: #04131b;
+            background: var(--cyan);
+            border-color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .dataset-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #607782;
+            font-size: 8px;
+        }
+
+        .dataset-dot {
+            width: 7px;
+            height: 7px;
+            display: inline-block;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(55,223,145,.65);
+        }
+
+        .dataset-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .dataset-chart {
+            height: 350px;
+            padding: 12px;
+            position: relative;
+        }
+
+        .dataset-chart svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .chart-label {
+            fill: #607782;
+            font-size: 9px;
+            font-family: Inter, system-ui, sans-serif;
+        }
+
+        .chart-grid {
+            stroke: rgba(130,190,210,.09);
+            stroke-width: 1;
+        }
+
+        .chart-line {
+            fill: none;
+            stroke: var(--cyan);
+            stroke-width: 2.5;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .chart-area {
+            fill: rgba(36,200,255,.07);
+        }
+
+        .chart-point {
+            fill: var(--cyan);
+            stroke: #061119;
+            stroke-width: 2;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .mini-stat {
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: rgba(12,25,35,.8);
+        }
+
+        .mini-stat span {
+            display: block;
+            color: #718995;
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .mini-stat strong {
+            display: block;
+            margin-top: 7px;
+            font-size: 17px;
+        }
+
+        .mini-stat small {
+            display: block;
+            margin-top: 5px;
+            color: #607782;
+            font-size: 7px;
+        }
+
+        .condition-list {
+            padding: 14px;
+        }
+
+        .condition-row {
+            margin-bottom: 13px;
+        }
+
+        .condition-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            color: #859aa3;
+            font-size: 8px;
+        }
+
+        .condition-head strong {
+            color: #c7dfe7;
+        }
+
+        .condition-bar {
+            height: 5px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #10212a;
+        }
+
+        .condition-bar span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+        }
+
+        .dataset-table-wrap {
+            overflow-x: auto;
+            padding: 0 14px 14px;
+        }
+
+        .dataset-table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+            font-size: 8px;
+        }
+
+        .dataset-table th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding: 10px 9px;
+            text-align: left;
+            color: #718995;
+            background: #07151d;
+            border-bottom: 1px solid rgba(130,185,205,.12);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            white-space: nowrap;
+        }
+
+        .dataset-table td {
+            padding: 9px;
+            color: #a9bdc5;
+            border-bottom: 1px solid rgba(130,185,205,.06);
+            white-space: nowrap;
+        }
+
+        .dataset-table tbody tr:hover td {
+            color: #e8f4f8;
+            background: rgba(36,200,255,.025);
+        }
+
+        .demand-cell {
+            color: #bfeeff !important;
+            font-weight: 700;
+        }
+
+        .condition-badge {
+            display: inline-block;
+            padding: 4px 7px;
+            border-radius: 999px;
+            color: #9deaff;
+            background: rgba(36,200,255,.06);
+            border: 1px solid rgba(36,200,255,.16);
+            font-size: 7px;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 0 14px 14px;
+            color: #607782;
+            font-size: 8px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .page-btn {
+            padding: 6px 9px;
+            color: #9deaff;
+            background: rgba(36,200,255,.05);
+            border: 1px solid rgba(36,200,255,.18);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 8px;
+        }
+
+        .page-btn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .search-box.dataset-search {
+            width: min(330px, 42vw);
+        }
+
+        .source-note {
+            margin-top: 10px;
+            color: #536b75;
+            font-size: 7px;
+            line-height: 1.6;
+        }
+
+        @media(max-width:1250px) {
+            .dataset-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:620px) {
+            .dataset-actions {
+                width: 100%;
+            }
+
+            .dataset-search {
+                display: flex !important;
+                width: 100% !important;
+            }
+
+            .dataset-chart {
+                height: 280px;
+            }
+
+            .mini-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .dataset-page .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-shell">
+<main class="main-content standalone-dataset">
+        <header class="topbar">
+            <div class="location">
+                <span>DATA SOURCE</span>
+                <h2>Energy Consumption Dataset</h2>
+            </div>
+
+            <div class="top-actions">
+                <div class="search-box dataset-search">
+                    <span>⌕</span>
+                    <input id="tableSearch" type="search" placeholder="Search date or condition...">
+                </div>
+                <div class="clock">
+                    <strong id="liveTime">--:--:--</strong>
+                    <small>LOCAL SYSTEM TIME</small>
+                </div>
+                <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+                <div class="ai-badge">AI<small>READY</small></div>
+            </div>
+        </header>
+
+        <div class="page-container dataset-page">
+            <section class="page-heading">
+                <div>
+                    <span class="eyebrow">REPORT 01 / RAW DATA VIEW</span>
+                    <h1>Energy Consumption Dataset</h1>
+                    <p>Daily power demand and environmental observations used by the smart-city energy framework.</p>
+                </div>
+
+                <div class="dataset-actions">
+                    <span class="dataset-meta">
+                        <i class="dataset-dot"></i>
+                        LIVE DATA VIEW
+                    </span>
+                    <a class="dataset-button" href="index.html">← Back to Dashboard</a>
+                    <button class="dataset-button primary" id="downloadCsv">Export CSV</button>
+                </div>
+            </section>
+
+            <section class="kpi-grid">
+                <article class="kpi-card">
+                    <div class="kpi-title">Records <span>▦</span></div>
+                    <div class="kpi-value">870 </div>
+                    <div class="kpi-neutral">daily observations</div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-title">Average Demand <span>⚡</span></div>
+                    <div class="kpi-value">3,878.38</div>
+                    <div class="kpi-positive">POWER_DEMAND</div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-title">Peak Demand <span>▲</span></div>
+                    <div class="kpi-value">5,059.88</div>
+                    <div class="kpi-warning">09-01-2024</div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-title">Avg Temperature <span>°</span></div>
+                    <div class="kpi-value">29.92°</div>
+                    <div class="kpi-neutral">temp column</div>
+                </article>
+
+                <article class="kpi-card">
+                    <div class="kpi-title">Solar Energy <span>☀</span></div>
+                    <div class="kpi-value">177.06</div>
+                    <div class="kpi-positive">daily average</div>
+                </article>
+            </section>
+
+            <section class="dataset-grid">
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>POWER DEMAND TREND</h3>
+                            <p>Daily POWER_DEMAND across the uploaded dataset</p>
+                        </div>
+                        <span class="ai-chip">SAMPLE POINTS</span>
+                    </div>
+                    <div class="dataset-chart">
+                        <svg id="demandChart" viewBox="0 0 900 320" preserveAspectRatio="none" aria-label="Power demand line chart"></svg>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>WEATHER CONDITIONS</h3>
+                            <p>Distribution of condition values</p>
+                        </div>
+                    </div>
+                    <div class="condition-list">
+                        <div class="condition-row">
+                            <div class="condition-head">
+                                <span>Clear</span>
+                                <strong>594 / 870</strong>
+                            </div>
+                            <div class="condition-bar"><span style="width:68.3%"></span></div>
+                        </div>
+                        <div class="condition-row">
+                            <div class="condition-head">
+                                <span>Cloudy</span>
+                                <strong>276 / 870</strong>
+                            </div>
+                            <div class="condition-bar"><span style="width:31.7%"></span></div>
+                        </div>
+
+                        <div class="mini-grid" style="margin-top:22px;">
+                            <div class="mini-stat">
+                                <span>Minimum Demand</span>
+                                <strong>2,739.39</strong>
+                                <small>27-04-2024</small>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Peak Demand</span>
+                                <strong>5,059.88</strong>
+                                <small>09-01-2024</small>
+                            </div>
+                        </div>
+
+                        <p class="source-note">
+                            Condition values and statistics shown here are calculated directly from the uploaded
+                            energy_dataset.csv file.
+                        </p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel" style="margin-bottom:12px;">
+                <div class="panel-header">
+                    <div>
+                        <h3>Consumption History</h3>
+                        <p>Searchable view of the source records · showing 15 rows per page</p>
+                    </div>
+                    <span class="ai-chip" id="resultCount"> </span>
+                </div>
+
+                <div class="dataset-table-wrap">
+                    <table class="dataset-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Power Demand</th>
+                                <th>Temp</th>
+                                <th>Temp Max</th>
+                                <th>Temp Min</th>
+                                <th>Humidity</th>
+                                <th>Precip</th>
+                                <th>Wind Speed</th>
+                                <th>Solar Radiation</th>
+                                <th>Solar Energy</th>
+                                <th>UV Index</th>
+                                <th>Cloud Cover</th>
+                                <th>Conditions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="datasetBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <span id="pageInfo">Page 1</span>
+                    <div class="pagination-controls">
+                        <button class="page-btn" id="prevBtn">Previous</button>
+                        <button class="page-btn" id="nextBtn">Next</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+const dataset = [{"DATE":"01-01-2024","POWER_DEMAND":4771.4,"temp":38.42,"tempmax":42.42,"tempmin":32.42,"humidity":47.91,"precip":15.0,"windspeed":8.0,"solarradiation":329.67,"solarenergy":257.14,"uvindex":8.85,"cloudcover":70.0,"conditions":"clear"},{"DATE":"02-01-2024","POWER_DEMAND":4836.15,"temp":38.75,"tempmax":42.75,"tempmin":32.75,"humidity":47.12,"precip":15.8,"windspeed":8.54,"solarradiation":334.33,"solarenergy":260.78,"uvindex":8.91,"cloudcover":69.91,"conditions":"clear"},{"DATE":"03-01-2024","POWER_DEMAND":4894.4,"temp":39.05,"tempmax":43.05,"tempmin":33.05,"humidity":46.34,"precip":16.59,"windspeed":9.08,"solarradiation":338.64,"solarenergy":264.14,"uvindex":8.96,"cloudcover":69.65,"conditions":"clear"},{"DATE":"04-01-2024","POWER_DEMAND":4945.12,"temp":39.31,"tempmax":43.31,"tempmin":33.31,"humidity":45.57,"precip":17.36,"windspeed":9.62,"solarradiation":342.58,"solarenergy":267.21,"uvindex":8.99,"cloudcover":69.2,"conditions":"clear"},{"DATE":"05-01-2024","POWER_DEMAND":4987.4,"temp":39.53,"tempmax":43.53,"tempmin":33.53,"humidity":44.81,"precip":18.12,"windspeed":10.13,"solarradiation":346.15,"solarenergy":270.0,"uvindex":9.0,"cloudcover":68.59,"conditions":"clear"},{"DATE":"06-01-2024","POWER_DEMAND":5020.5,"temp":39.71,"tempmax":43.71,"tempmin":33.71,"humidity":44.07,"precip":18.84,"windspeed":10.63,"solarradiation":349.33,"solarenergy":272.47,"uvindex":9.0,"cloudcover":67.81,"conditions":"clear"},{"DATE":"07-01-2024","POWER_DEMAND":5043.84,"temp":39.84,"tempmax":43.84,"tempmin":33.84,"humidity":43.34,"precip":19.52,"windspeed":11.11,"solarradiation":352.1,"solarenergy":274.64,"uvindex":8.98,"cloudcover":66.86,"conditions":"clear"},{"DATE":"08-01-2024","POWER_DEMAND":5057.03,"temp":39.92,"tempmax":43.92,"tempmin":33.92,"humidity":42.63,"precip":20.15,"windspeed":11.57,"solarradiation":354.47,"solarenergy":276.49,"uvindex":8.94,"cloudcover":65.75,"conditions":"clear"},{"DATE":"09-01-2024","POWER_DEMAND":5059.88,"temp":39.95,"tempmax":43.95,"tempmin":33.95,"humidity":41.94,"precip":20.74,"windspeed":11.99,"solarradiation":356.43,"solarenergy":278.01,"uvindex":8.9,"cloudcover":64.5,"conditions":"clear"},{"DATE":"10-01-2024","POWER_DEMAND":5052.38,"temp":39.93,"tempmax":43.93,"tempmin":33.93,"humidity":41.28,"precip":21.27,"windspeed":12.38,"solarradiation":357.96,"solarenergy":279.21,"uvindex":8.83,"cloudcover":63.09,"conditions":"clear"},{"DATE":"11-01-2024","POWER_DEMAND":5034.73,"temp":39.87,"tempmax":43.87,"tempmin":33.87,"humidity":40.63,"precip":21.73,"windspeed":12.73,"solarradiation":359.07,"solarenergy":280.08,"uvindex":8.75,"cloudcover":61.55,"conditions":"clear"},{"DATE":"12-01-2024","POWER_DEMAND":5007.32,"temp":39.75,"tempmax":43.75,"tempmin":33.75,"humidity":40.01,"precip":22.13,"windspeed":13.05,"solarradiation":359.75,"solarenergy":280.61,"uvindex":8.66,"cloudcover":59.89,"conditions":"clear"},{"DATE":"13-01-2024","POWER_DEMAND":4970.7,"temp":39.6,"tempmax":43.6,"tempmin":33.6,"humidity":39.41,"precip":22.46,"windspeed":13.32,"solarradiation":360.0,"solarenergy":280.8,"uvindex":8.55,"cloudcover":58.1,"conditions":"clear"},{"DATE":"14-01-2024","POWER_DEMAND":4925.62,"temp":39.4,"tempmax":43.4,"tempmin":33.4,"humidity":38.84,"precip":22.71,"windspeed":13.55,"solarradiation":359.81,"solarenergy":280.66,"uvindex":8.43,"cloudcover":56.21,"conditions":"clear"},{"DATE":"15-01-2024","POWER_DEMAND":4872.98,"temp":39.16,"tempmax":43.16,"tempmin":33.16,"humidity":38.29,"precip":22.88,"windspeed":13.74,"solarradiation":359.2,"solarenergy":280.18,"uvindex":8.29,"cloudcover":54.22,"conditions":"clear"},{"DATE":"16-01-2024","POWER_DEMAND":4813.81,"temp":38.89,"tempmax":42.89,"tempmin":32.89,"humidity":37.78,"precip":22.98,"windspeed":13.87,"solarradiation":358.15,"solarenergy":279.36,"uvindex":8.14,"cloudcover":52.15,"conditions":"clear"},{"DATE":"17-01-2024","POWER_DEMAND":4749.26,"temp":38.59,"tempmax":42.59,"tempmin":32.59,"humidity":37.29,"precip":23.0,"windspeed":13.96,"solarradiation":356.68,"solarenergy":278.21,"uvindex":7.98,"cloudcover":50.01,"conditions":"clear"},{"DATE":"18-01-2024","POWER_DEMAND":4680.6,"temp":38.27,"tempmax":42.27,"tempmin":32.27,"humidity":36.83,"precip":22.93,"windspeed":14.0,"solarradiation":354.79,"solarenergy":276.74,"uvindex":7.81,"cloudcover":47.8,"conditions":"clear"},{"DATE":"19-01-2024","POWER_DEMAND":4609.12,"temp":37.93,"tempmax":41.93,"tempmin":31.93,"humidity":36.41,"precip":22.79,"windspeed":13.99,"solarradiation":352.48,"solarenergy":274.94,"uvindex":7.63,"cloudcover":45.55,"conditions":"clear"},{"DATE":"20-01-2024","POWER_DEMAND":4536.19,"temp":37.58,"tempmax":41.58,"tempmin":31.58,"humidity":36.02,"precip":22.57,"windspeed":13.93,"solarradiation":349.76,"solarenergy":272.82,"uvindex":7.43,"cloudcover":43.27,"conditions":"clear"},{"DATE":"21-01-2024","POWER_DEMAND":4463.19,"temp":37.22,"tempmax":41.22,"tempmin":31.22,"humidity":35.66,"precip":22.27,"windspeed":13.82,"solarradiation":346.65,"solarenergy":270.38,"uvindex":7.23,"cloudcover":40.97,"conditions":"clear"},{"DATE":"22-01-2024","POWER_DEMAND":4391.47,"temp":36.87,"tempmax":40.87,"tempmin":30.87,"humidity":35.33,"precip":21.91,"windspeed":13.66,"solarradiation":343.14,"solarenergy":267.65,"uvindex":7.02,"cloudcover":38.66,"conditions":"clear"},{"DATE":"23-01-2024","POWER_DEMAND":4322.35,"temp":36.52,"tempmax":40.52,"tempmin":30.52,"humidity":35.04,"precip":21.47,"windspeed":13.46,"solarradiation":339.25,"solarenergy":264.61,"uvindex":6.8,"cloudcover":36.36,"conditions":"clear"},{"DATE":"24-01-2024","POWER_DEMAND":4257.08,"temp":36.18,"tempmax":40.18,"tempmin":30.18,"humidity":34.78,"precip":20.97,"windspeed":13.21,"solarradiation":334.99,"solarenergy":261.29,"uvindex":6.57,"cloudcover":34.09,"conditions":"clear"},{"DATE":"25-01-2024","POWER_DEMAND":4196.83,"temp":35.86,"tempmax":39.86,"tempmin":29.86,"humidity":34.56,"precip":20.4,"windspeed":12.91,"solarradiation":330.38,"solarenergy":257.7,"uvindex":6.34,"cloudcover":31.84,"conditions":"clear"},{"DATE":"26-01-2024","POWER_DEMAND":4142.63,"temp":35.56,"tempmax":39.56,"tempmin":29.56,"humidity":34.38,"precip":19.79,"windspeed":12.58,"solarradiation":325.43,"solarenergy":253.83,"uvindex":6.1,"cloudcover":29.65,"conditions":"clear"},{"DATE":"27-01-2024","POWER_DEMAND":4095.39,"temp":35.28,"tempmax":39.28,"tempmin":29.28,"humidity":34.23,"precip":19.12,"windspeed":12.21,"solarradiation":320.15,"solarenergy":249.72,"uvindex":5.86,"cloudcover":27.52,"conditions":"clear"},{"DATE":"28-01-2024","POWER_DEMAND":4055.86,"temp":35.03,"tempmax":39.03,"tempmin":29.03,"humidity":34.12,"precip":18.42,"windspeed":11.81,"solarradiation":314.56,"solarenergy":245.36,"uvindex":5.61,"cloudcover":25.46,"conditions":"clear"},{"DATE":"29-01-2024","POWER_DEMAND":4024.61,"temp":34.81,"tempmax":38.81,"tempmin":28.81,"humidity":34.04,"precip":17.68,"windspeed":11.37,"solarradiation":308.69,"solarenergy":240.78,"uvindex":5.37,"cloudcover":23.48,"conditions":"clear"},{"DATE":"30-01-2024","POWER_DEMAND":4002.05,"temp":34.63,"tempmax":38.63,"tempmin":28.63,"humidity":34.0,"precip":16.91,"windspeed":10.9,"solarradiation":302.53,"solarenergy":235.98,"uvindex":5.12,"cloudcover":21.61,"conditions":"clear"},{"DATE":"31-01-2024","POWER_DEMAND":3988.38,"temp":34.47,"tempmax":38.47,"tempmin":28.47,"humidity":34.0,"precip":16.13,"windspeed":10.42,"solarradiation":296.13,"solarenergy":230.98,"uvindex":4.87,"cloudcover":19.84,"conditions":"clear"},{"DATE":"01-02-2024","POWER_DEMAND":3983.61,"temp":34.35,"tempmax":38.35,"tempmin":28.35,"humidity":34.04,"precip":15.33,"windspeed":9.91,"solarradiation":289.49,"solarenergy":225.8,"uvindex":4.62,"cloudcover":18.19,"conditions":"clear"},{"DATE":"02-02-2024","POWER_DEMAND":3987.57,"temp":34.27,"tempmax":38.27,"tempmin":28.27,"humidity":34.11,"precip":14.53,"windspeed":9.38,"solarradiation":282.63,"solarenergy":220.45,"uvindex":4.37,"cloudcover":16.67,"conditions":"clear"},{"DATE":"03-02-2024","POWER_DEMAND":3999.87,"temp":34.21,"tempmax":38.21,"tempmin":28.21,"humidity":34.23,"precip":13.74,"windspeed":8.85,"solarradiation":275.58,"solarenergy":214.95,"uvindex":4.12,"cloudcover":15.29,"conditions":"clear"},{"DATE":"04-02-2024","POWER_DEMAND":4019.98,"temp":34.19,"tempmax":38.19,"tempmin":28.19,"humidity":34.37,"precip":12.96,"windspeed":8.3,"solarradiation":268.36,"solarenergy":209.32,"uvindex":3.88,"cloudcover":14.06,"conditions":"clear"},{"DATE":"05-02-2024","POWER_DEMAND":4047.15,"temp":34.19,"tempmax":38.19,"tempmin":28.19,"humidity":34.56,"precip":12.19,"windspeed":7.76,"solarradiation":260.99,"solarenergy":203.57,"uvindex":3.64,"cloudcover":12.98,"conditions":"clear"},{"DATE":"06-02-2024","POWER_DEMAND":4080.53,"temp":34.21,"tempmax":38.21,"tempmin":28.21,"humidity":34.78,"precip":11.46,"windspeed":7.22,"solarradiation":253.49,"solarenergy":197.73,"uvindex":3.41,"cloudcover":12.06,"conditions":"clear"},{"DATE":"07-02-2024","POWER_DEMAND":4119.08,"temp":34.25,"tempmax":38.25,"tempmin":28.25,"humidity":35.03,"precip":10.76,"windspeed":6.68,"solarradiation":245.9,"solarenergy":191.8,"uvindex":3.19,"cloudcover":11.3,"conditions":"clear"},{"DATE":"08-02-2024","POWER_DEMAND":4161.69,"temp":34.3,"tempmax":38.3,"tempmin":28.3,"humidity":35.32,"precip":10.11,"windspeed":6.15,"solarradiation":238.22,"solarenergy":185.81,"uvindex":2.97,"cloudcover":10.71,"conditions":"clear"},{"DATE":"09-02-2024","POWER_DEMAND":4207.12,"temp":34.37,"tempmax":38.37,"tempmin":28.37,"humidity":35.65,"precip":9.5,"windspeed":5.64,"solarradiation":230.48,"solarenergy":179.77,"uvindex":2.75,"cloudcover":10.3,"conditions":"clear"},{"DATE":"10-02-2024","POWER_DEMAND":4254.08,"temp":34.43,"tempmax":38.43,"tempmin":28.43,"humidity":36.01,"precip":8.95,"windspeed":5.15,"solarradiation":222.71,"solarenergy":173.72,"uvindex":2.55,"cloudcover":10.06,"conditions":"clear"},{"DATE":"11-02-2024","POWER_DEMAND":4301.24,"temp":34.5,"tempmax":38.5,"tempmin":28.5,"humidity":36.4,"precip":8.45,"windspeed":4.68,"solarradiation":214.94,"solarenergy":167.65,"uvindex":2.36,"cloudcover":10.0,"conditions":"clear"},{"DATE":"12-02-2024","POWER_DEMAND":4347.27,"temp":34.55,"tempmax":38.55,"tempmin":28.55,"humidity":36.82,"precip":8.03,"windspeed":4.24,"solarradiation":207.17,"solarenergy":161.6,"uvindex":2.18,"cloudcover":10.12,"conditions":"clear"},{"DATE":"13-02-2024","POWER_DEMAND":4390.82,"temp":34.6,"tempmax":38.6,"tempmin":28.6,"humidity":37.28,"precip":7.67,"windspeed":3.83,"solarradiation":199.45,"solarenergy":155.57,"uvindex":2.01,"cloudcover":10.41,"conditions":"clear"},{"DATE":"14-02-2024","POWER_DEMAND":4430.61,"temp":34.62,"tempmax":38.62,"tempmin":28.62,"humidity":37.76,"precip":7.39,"windspeed":3.46,"solarradiation":191.8,"solarenergy":149.6,"uvindex":1.85,"cloudcover":10.88,"conditions":"clear"},{"DATE":"15-02-2024","POWER_DEMAND":4465.42,"temp":34.62,"tempmax":38.62,"tempmin":28.62,"humidity":38.28,"precip":7.18,"windspeed":3.12,"solarradiation":184.22,"solarenergy":143.69,"uvindex":1.7,"cloudcover":11.52,"conditions":"clear"},{"DATE":"16-02-2024","POWER_DEMAND":4494.13,"temp":34.59,"tempmax":38.59,"tempmin":28.59,"humidity":38.82,"precip":7.05,"windspeed":2.82,"solarradiation":176.76,"solarenergy":137.88,"uvindex":1.56,"cloudcover":12.33,"conditions":"clear"},{"DATE":"17-02-2024","POWER_DEMAND":4515.74,"temp":34.53,"tempmax":38.53,"tempmin":28.53,"humidity":39.39,"precip":7.0,"windspeed":2.57,"solarradiation":169.44,"solarenergy":132.16,"uvindex":1.44,"cloudcover":13.3,"conditions":"clear"},{"DATE":"18-02-2024","POWER_DEMAND":4529.37,"temp":34.44,"tempmax":38.44,"tempmin":28.44,"humidity":39.99,"precip":7.03,"windspeed":2.36,"solarradiation":162.27,"solarenergy":126.57,"uvindex":1.34,"cloudcover":14.44,"conditions":"clear"},{"DATE":"19-02-2024","POWER_DEMAND":4534.31,"temp":34.3,"tempmax":38.3,"tempmin":28.3,"humidity":40.61,"precip":7.14,"windspeed":2.2,"solarradiation":155.27,"solarenergy":121.11,"uvindex":1.24,"cloudcover":15.72,"conditions":"clear"},{"DATE":"20-02-2024","POWER_DEMAND":4530.03,"temp":34.13,"tempmax":38.13,"tempmin":28.13,"humidity":41.26,"precip":7.33,"windspeed":2.08,"solarradiation":148.48,"solarenergy":115.81,"uvindex":1.16,"cloudcover":17.14,"conditions":"cloudy"},{"DATE":"21-02-2024","POWER_DEMAND":4516.16,"temp":33.91,"tempmax":37.91,"tempmin":27.91,"humidity":41.92,"precip":7.59,"windspeed":2.02,"solarradiation":141.91,"solarenergy":110.69,"uvindex":1.1,"cloudcover":18.7,"conditions":"cloudy"},{"DATE":"22-02-2024","POWER_DEMAND":4492.56,"temp":33.65,"tempmax":37.65,"tempmin":27.65,"humidity":42.61,"precip":7.93,"windspeed":2.0,"solarradiation":135.58,"solarenergy":105.75,"uvindex":1.05,"cloudcover":20.39,"conditions":"cloudy"},{"DATE":"23-02-2024","POWER_DEMAND":4459.24,"temp":33.35,"tempmax":37.35,"tempmin":27.35,"humidity":43.32,"precip":8.34,"windspeed":2.03,"solarradiation":129.5,"solarenergy":101.01,"uvindex":1.02,"cloudcover":22.19,"conditions":"cloudy"},{"DATE":"24-02-2024","POWER_DEMAND":4416.43,"temp":33.0,"tempmax":37.0,"tempmin":27.0,"humidity":44.04,"precip":8.82,"windspeed":2.12,"solarradiation":123.71,"solarenergy":96.5,"uvindex":1.0,"cloudcover":24.1,"conditions":"cloudy"},{"DATE":"25-02-2024","POWER_DEMAND":4364.54,"temp":32.62,"tempmax":36.62,"tempmin":26.62,"humidity":44.79,"precip":9.36,"windspeed":2.25,"solarradiation":118.22,"solarenergy":92.21,"uvindex":1.0,"cloudcover":26.1,"conditions":"cloudy"},{"DATE":"26-02-2024","POWER_DEMAND":4304.19,"temp":32.2,"tempmax":36.2,"tempmin":26.2,"humidity":45.54,"precip":9.95,"windspeed":2.42,"solarradiation":113.04,"solarenergy":88.17,"uvindex":1.02,"cloudcover":28.19,"conditions":"cloudy"},{"DATE":"27-02-2024","POWER_DEMAND":4236.12,"temp":31.74,"tempmax":35.74,"tempmin":25.74,"humidity":46.31,"precip":10.59,"windspeed":2.65,"solarradiation":108.19,"solarenergy":84.39,"uvindex":1.04,"cloudcover":30.34,"conditions":"cloudy"},{"DATE":"28-02-2024","POWER_DEMAND":4161.28,"temp":31.26,"tempmax":35.26,"tempmin":25.26,"humidity":47.09,"precip":11.28,"windspeed":2.92,"solarradiation":103.68,"solarenergy":80.87,"uvindex":1.09,"cloudcover":32.55,"conditions":"cloudy"},{"DATE":"29-02-2024","POWER_DEMAND":4080.71,"temp":30.75,"tempmax":34.75,"tempmin":24.75,"humidity":47.89,"precip":12.01,"windspeed":3.23,"solarradiation":99.53,"solarenergy":77.64,"uvindex":1.15,"cloudcover":34.81,"conditions":"cloudy"},{"DATE":"01-03-2024","POWER_DEMAND":3995.61,"temp":30.23,"tempmax":34.23,"tempmin":24.23,"humidity":48.69,"precip":12.76,"windspeed":3.58,"solarradiation":95.76,"solarenergy":74.69,"uvindex":1.23,"cloudcover":37.09,"conditions":"cloudy"},{"DATE":"02-03-2024","POWER_DEMAND":3907.24,"temp":29.68,"tempmax":33.68,"tempmin":23.68,"humidity":49.49,"precip":13.54,"windspeed":3.96,"solarradiation":92.37,"solarenergy":72.05,"uvindex":1.32,"cloudcover":39.4,"conditions":"cloudy"},{"DATE":"03-03-2024","POWER_DEMAND":3816.95,"temp":29.14,"tempmax":33.14,"tempmin":23.14,"humidity":50.31,"precip":14.34,"windspeed":4.38,"solarradiation":89.37,"solarenergy":69.71,"uvindex":1.42,"cloudcover":41.7,"conditions":"cloudy"},{"DATE":"04-03-2024","POWER_DEMAND":3726.1,"temp":28.59,"tempmax":32.59,"tempmin":22.59,"humidity":51.12,"precip":15.13,"windspeed":4.83,"solarradiation":86.78,"solarenergy":67.69,"uvindex":1.54,"cloudcover":44.0,"conditions":"cloudy"},{"DATE":"05-03-2024","POWER_DEMAND":3636.1,"temp":28.04,"tempmax":32.04,"tempmin":22.04,"humidity":51.94,"precip":15.93,"windspeed":5.31,"solarradiation":84.59,"solarenergy":65.98,"uvindex":1.67,"cloudcover":46.27,"conditions":"cloudy"},{"DATE":"06-03-2024","POWER_DEMAND":3548.33,"temp":27.51,"tempmax":31.51,"tempmin":21.51,"humidity":52.76,"precip":16.72,"windspeed":5.81,"solarradiation":82.83,"solarenergy":64.6,"uvindex":1.82,"cloudcover":48.51,"conditions":"cloudy"},{"DATE":"07-03-2024","POWER_DEMAND":3464.12,"temp":26.99,"tempmax":30.99,"tempmin":20.99,"humidity":53.57,"precip":17.49,"windspeed":6.32,"solarradiation":81.48,"solarenergy":63.56,"uvindex":1.97,"cloudcover":50.7,"conditions":"cloudy"},{"DATE":"08-03-2024","POWER_DEMAND":3384.73,"temp":26.49,"tempmax":30.49,"tempmin":20.49,"humidity":54.39,"precip":18.24,"windspeed":6.85,"solarradiation":80.57,"solarenergy":62.84,"uvindex":2.14,"cloudcover":52.82,"conditions":"cloudy"},{"DATE":"09-03-2024","POWER_DEMAND":3311.34,"temp":26.02,"tempmax":30.02,"tempmin":20.02,"humidity":55.2,"precip":18.95,"windspeed":7.39,"solarradiation":80.08,"solarenergy":62.47,"uvindex":2.32,"cloudcover":54.86,"conditions":"cloudy"},{"DATE":"10-03-2024","POWER_DEMAND":3245.01,"temp":25.59,"tempmax":29.59,"tempmin":19.59,"humidity":56.0,"precip":19.63,"windspeed":7.94,"solarradiation":80.03,"solarenergy":62.42,"uvindex":2.51,"cloudcover":56.82,"conditions":"cloudy"},{"DATE":"11-03-2024","POWER_DEMAND":3186.65,"temp":25.19,"tempmax":29.19,"tempmin":19.19,"humidity":56.79,"precip":20.26,"windspeed":8.48,"solarradiation":80.41,"solarenergy":62.72,"uvindex":2.71,"cloudcover":58.68,"conditions":"cloudy"},{"DATE":"12-03-2024","POWER_DEMAND":3137.01,"temp":24.82,"tempmax":28.82,"tempmin":18.82,"humidity":57.57,"precip":20.83,"windspeed":9.02,"solarradiation":81.22,"solarenergy":63.35,"uvindex":2.92,"cloudcover":60.43,"conditions":"cloudy"},{"DATE":"13-03-2024","POWER_DEMAND":3096.7,"temp":24.5,"tempmax":28.5,"tempmin":18.5,"humidity":58.35,"precip":21.35,"windspeed":9.56,"solarradiation":82.46,"solarenergy":64.32,"uvindex":3.14,"cloudcover":62.06,"conditions":"cloudy"},{"DATE":"14-03-2024","POWER_DEMAND":3066.1,"temp":24.23,"tempmax":28.23,"tempmin":18.23,"humidity":59.11,"precip":21.8,"windspeed":10.08,"solarradiation":84.12,"solarenergy":65.61,"uvindex":3.37,"cloudcover":63.56,"conditions":"cloudy"},{"DATE":"15-03-2024","POWER_DEMAND":3045.43,"temp":24.0,"tempmax":28.0,"tempmin":18.0,"humidity":59.85,"precip":22.19,"windspeed":10.58,"solarradiation":86.2,"solarenergy":67.24,"uvindex":3.6,"cloudcover":64.91,"conditions":"cloudy"},{"DATE":"16-03-2024","POWER_DEMAND":3034.71,"temp":23.81,"tempmax":27.81,"tempmin":17.81,"humidity":60.58,"precip":22.5,"windspeed":11.06,"solarradiation":88.69,"solarenergy":69.18,"uvindex":3.83,"cloudcover":66.12,"conditions":"cloudy"},{"DATE":"17-03-2024","POWER_DEMAND":3033.77,"temp":23.67,"tempmax":27.67,"tempmin":17.67,"humidity":61.29,"precip":22.74,"windspeed":11.51,"solarradiation":91.59,"solarenergy":71.44,"uvindex":4.08,"cloudcover":67.18,"conditions":"cloudy"},{"DATE":"18-03-2024","POWER_DEMAND":3042.22,"temp":23.57,"tempmax":27.57,"tempmin":17.57,"humidity":61.98,"precip":22.91,"windspeed":11.94,"solarradiation":94.89,"solarenergy":74.01,"uvindex":4.32,"cloudcover":68.08,"conditions":"cloudy"},{"DATE":"19-03-2024","POWER_DEMAND":3059.53,"temp":23.51,"tempmax":27.51,"tempmin":17.51,"humidity":62.65,"precip":22.99,"windspeed":12.34,"solarradiation":98.57,"solarenergy":76.89,"uvindex":4.57,"cloudcover":68.81,"conditions":"cloudy"},{"DATE":"20-03-2024","POWER_DEMAND":3084.97,"temp":23.49,"tempmax":27.49,"tempmin":17.49,"humidity":63.3,"precip":22.99,"windspeed":12.69,"solarradiation":102.63,"solarenergy":80.05,"uvindex":4.82,"cloudcover":69.36,"conditions":"cloudy"},{"DATE":"21-03-2024","POWER_DEMAND":3117.65,"temp":23.5,"tempmax":27.5,"tempmin":17.5,"humidity":63.92,"precip":22.91,"windspeed":13.01,"solarradiation":107.05,"solarenergy":83.5,"uvindex":5.07,"cloudcover":69.75,"conditions":"cloudy"},{"DATE":"22-03-2024","POWER_DEMAND":3156.57,"temp":23.55,"tempmax":27.55,"tempmin":17.55,"humidity":64.52,"precip":22.76,"windspeed":13.29,"solarradiation":111.81,"solarenergy":87.21,"uvindex":5.32,"cloudcover":69.96,"conditions":"cloudy"},{"DATE":"23-03-2024","POWER_DEMAND":3200.58,"temp":23.62,"tempmax":27.62,"tempmin":17.62,"humidity":65.1,"precip":22.53,"windspeed":13.53,"solarradiation":116.91,"solarenergy":91.19,"uvindex":5.57,"cloudcover":69.99,"conditions":"cloudy"},{"DATE":"24-03-2024","POWER_DEMAND":3248.47,"temp":23.71,"tempmax":27.71,"tempmin":17.71,"humidity":65.65,"precip":22.22,"windspeed":13.72,"solarradiation":122.33,"solarenergy":95.42,"uvindex":5.81,"cloudcover":69.85,"conditions":"cloudy"},{"DATE":"25-03-2024","POWER_DEMAND":3298.93,"temp":23.81,"tempmax":27.81,"tempmin":17.81,"humidity":66.16,"precip":21.84,"windspeed":13.86,"solarradiation":128.05,"solarenergy":99.88,"uvindex":6.05,"cloudcover":69.52,"conditions":"cloudy"},{"DATE":"26-03-2024","POWER_DEMAND":3350.63,"temp":23.93,"tempmax":27.93,"tempmin":17.93,"humidity":66.65,"precip":21.39,"windspeed":13.95,"solarradiation":134.06,"solarenergy":104.56,"uvindex":6.29,"cloudcover":69.03,"conditions":"cloudy"},{"DATE":"27-03-2024","POWER_DEMAND":3402.23,"temp":24.05,"tempmax":28.05,"tempmin":18.05,"humidity":67.11,"precip":20.88,"windspeed":14.0,"solarradiation":140.33,"solarenergy":109.45,"uvindex":6.53,"cloudcover":68.36,"conditions":"cloudy"},{"DATE":"28-03-2024","POWER_DEMAND":3452.38,"temp":24.16,"tempmax":28.16,"tempmin":18.16,"humidity":67.54,"precip":20.3,"windspeed":13.99,"solarradiation":146.84,"solarenergy":114.54,"uvindex":6.76,"cloudcover":67.52,"conditions":"cloudy"},{"DATE":"29-03-2024","POWER_DEMAND":3499.79,"temp":24.27,"tempmax":28.27,"tempmin":18.27,"humidity":67.94,"precip":19.68,"windspeed":13.94,"solarradiation":153.58,"solarenergy":119.79,"uvindex":6.98,"cloudcover":66.53,"conditions":"clear"},{"DATE":"30-03-2024","POWER_DEMAND":3543.24,"temp":24.37,"tempmax":28.37,"tempmin":18.37,"humidity":68.3,"precip":19.01,"windspeed":13.83,"solarradiation":160.53,"solarenergy":125.21,"uvindex":7.19,"cloudcover":65.37,"conditions":"clear"},{"DATE":"31-03-2024","POWER_DEMAND":3581.59,"temp":24.45,"tempmax":28.45,"tempmin":18.45,"humidity":68.63,"precip":18.3,"windspeed":13.68,"solarradiation":167.66,"solarenergy":130.77,"uvindex":7.39,"cloudcover":64.06,"conditions":"clear"},{"DATE":"01-04-2024","POWER_DEMAND":3613.83,"temp":24.51,"tempmax":28.51,"tempmin":18.51,"humidity":68.93,"precip":17.55,"windspeed":13.48,"solarradiation":174.95,"solarenergy":136.46,"uvindex":7.59,"cloudcover":62.62,"conditions":"clear"},{"DATE":"02-04-2024","POWER_DEMAND":3639.08,"temp":24.54,"tempmax":28.54,"tempmin":18.54,"humidity":69.19,"precip":16.78,"windspeed":13.24,"solarradiation":182.38,"solarenergy":142.25,"uvindex":7.78,"cloudcover":61.04,"conditions":"clear"},{"DATE":"03-04-2024","POWER_DEMAND":3656.63,"temp":24.55,"tempmax":28.55,"tempmin":18.55,"humidity":69.41,"precip":16.0,"windspeed":12.95,"solarradiation":189.92,"solarenergy":148.14,"uvindex":7.95,"cloudcover":59.33,"conditions":"clear"},{"DATE":"04-04-2024","POWER_DEMAND":3665.92,"temp":24.52,"tempmax":28.52,"tempmin":18.52,"humidity":69.6,"precip":15.2,"windspeed":12.62,"solarradiation":197.56,"solarenergy":154.1,"uvindex":8.11,"cloudcover":57.51,"conditions":"clear"},{"DATE":"05-04-2024","POWER_DEMAND":3666.59,"temp":24.47,"tempmax":28.47,"tempmin":18.47,"humidity":69.76,"precip":14.4,"windspeed":12.26,"solarradiation":205.27,"solarenergy":160.11,"uvindex":8.26,"cloudcover":55.59,"conditions":"clear"},{"DATE":"06-04-2024","POWER_DEMAND":3658.45,"temp":24.38,"tempmax":28.38,"tempmin":18.38,"humidity":69.87,"precip":13.61,"windspeed":11.85,"solarradiation":213.02,"solarenergy":166.16,"uvindex":8.4,"cloudcover":53.57,"conditions":"clear"},{"DATE":"07-04-2024","POWER_DEMAND":3641.53,"temp":24.26,"tempmax":28.26,"tempmin":18.26,"humidity":69.95,"precip":12.83,"windspeed":11.42,"solarradiation":220.8,"solarenergy":172.22,"uvindex":8.53,"cloudcover":51.47,"conditions":"clear"},{"DATE":"08-04-2024","POWER_DEMAND":3616.03,"temp":24.11,"tempmax":28.11,"tempmin":18.11,"humidity":69.99,"precip":12.07,"windspeed":10.96,"solarradiation":228.57,"solarenergy":178.29,"uvindex":8.64,"cloudcover":49.31,"conditions":"clear"},{"DATE":"09-04-2024","POWER_DEMAND":3582.35,"temp":23.93,"tempmax":27.93,"tempmin":17.93,"humidity":70.0,"precip":11.34,"windspeed":10.47,"solarradiation":236.32,"solarenergy":184.33,"uvindex":8.73,"cloudcover":47.09,"conditions":"clear"},{"DATE":"10-04-2024","POWER_DEMAND":3541.08,"temp":23.72,"tempmax":27.72,"tempmin":17.72,"humidity":69.97,"precip":10.65,"windspeed":9.97,"solarradiation":244.01,"solarenergy":190.33,"uvindex":8.82,"cloudcover":44.83,"conditions":"clear"},{"DATE":"11-04-2024","POWER_DEMAND":3492.97,"temp":23.49,"tempmax":27.49,"tempmin":17.49,"humidity":69.9,"precip":10.0,"windspeed":9.44,"solarradiation":251.63,"solarenergy":196.27,"uvindex":8.88,"cloudcover":42.54,"conditions":"clear"},{"DATE":"12-04-2024","POWER_DEMAND":3438.92,"temp":23.24,"tempmax":27.24,"tempmin":17.24,"humidity":69.79,"precip":9.4,"windspeed":8.91,"solarradiation":259.16,"solarenergy":202.14,"uvindex":8.94,"cloudcover":40.23,"conditions":"clear"},{"DATE":"13-04-2024","POWER_DEMAND":3379.97,"temp":22.97,"tempmax":26.97,"tempmin":16.97,"humidity":69.65,"precip":8.86,"windspeed":8.37,"solarradiation":266.56,"solarenergy":207.92,"uvindex":8.97,"cloudcover":37.93,"conditions":"clear"},{"DATE":"14-04-2024","POWER_DEMAND":3317.28,"temp":22.7,"tempmax":26.7,"tempmin":16.7,"humidity":69.47,"precip":8.38,"windspeed":7.82,"solarradiation":273.82,"solarenergy":213.58,"uvindex":8.99,"cloudcover":35.63,"conditions":"clear"},{"DATE":"15-04-2024","POWER_DEMAND":3252.09,"temp":22.41,"tempmax":26.41,"tempmin":16.41,"humidity":69.25,"precip":7.96,"windspeed":7.28,"solarradiation":280.91,"solarenergy":219.11,"uvindex":9.0,"cloudcover":33.37,"conditions":"clear"},{"DATE":"16-04-2024","POWER_DEMAND":3185.74,"temp":22.13,"tempmax":26.13,"tempmin":16.13,"humidity":69.0,"precip":7.62,"windspeed":6.74,"solarradiation":287.82,"solarenergy":224.5,"uvindex":8.99,"cloudcover":31.14,"conditions":"clear"},{"DATE":"17-04-2024","POWER_DEMAND":3119.55,"temp":21.86,"tempmax":25.86,"tempmin":15.86,"humidity":68.71,"precip":7.35,"windspeed":6.21,"solarradiation":294.52,"solarenergy":229.72,"uvindex":8.96,"cloudcover":28.96,"conditions":"clear"},{"DATE":"18-04-2024","POWER_DEMAND":3054.91,"temp":21.59,"tempmax":25.59,"tempmin":15.59,"humidity":68.39,"precip":7.15,"windspeed":5.7,"solarradiation":300.98,"solarenergy":234.77,"uvindex":8.92,"cloudcover":26.85,"conditions":"clear"},{"DATE":"19-04-2024","POWER_DEMAND":2993.17,"temp":21.35,"tempmax":25.35,"tempmin":15.35,"humidity":68.04,"precip":7.04,"windspeed":5.21,"solarradiation":307.2,"solarenergy":239.61,"uvindex":8.87,"cloudcover":24.82,"conditions":"clear"},{"DATE":"20-04-2024","POWER_DEMAND":2935.62,"temp":21.13,"tempmax":25.13,"tempmin":15.13,"humidity":67.65,"precip":7.0,"windspeed":4.74,"solarradiation":313.15,"solarenergy":244.25,"uvindex":8.8,"cloudcover":22.87,"conditions":"clear"},{"DATE":"21-04-2024","POWER_DEMAND":2883.5,"temp":20.93,"tempmax":24.93,"tempmin":14.93,"humidity":67.23,"precip":7.04,"windspeed":4.29,"solarradiation":318.81,"solarenergy":248.67,"uvindex":8.71,"cloudcover":21.03,"conditions":"clear"},{"DATE":"22-04-2024","POWER_DEMAND":2837.96,"temp":20.77,"tempmax":24.77,"tempmin":14.77,"humidity":66.78,"precip":7.17,"windspeed":3.88,"solarradiation":324.16,"solarenergy":252.84,"uvindex":8.61,"cloudcover":19.3,"conditions":"clear"},{"DATE":"23-04-2024","POWER_DEMAND":2800.02,"temp":20.65,"tempmax":24.65,"tempmin":14.65,"humidity":66.29,"precip":7.37,"windspeed":3.5,"solarradiation":329.19,"solarenergy":256.77,"uvindex":8.49,"cloudcover":17.69,"conditions":"clear"},{"DATE":"24-04-2024","POWER_DEMAND":2770.55,"temp":20.57,"tempmax":24.57,"tempmin":14.57,"humidity":65.78,"precip":7.65,"windspeed":3.16,"solarradiation":333.89,"solarenergy":260.43,"uvindex":8.37,"cloudcover":16.22,"conditions":"clear"},{"DATE":"25-04-2024","POWER_DEMAND":2750.29,"temp":20.53,"tempmax":24.53,"tempmin":14.53,"humidity":65.24,"precip":8.0,"windspeed":2.86,"solarradiation":338.24,"solarenergy":263.82,"uvindex":8.22,"cloudcover":14.88,"conditions":"clear"},{"DATE":"26-04-2024","POWER_DEMAND":2739.78,"temp":20.54,"tempmax":24.54,"tempmin":14.54,"humidity":64.68,"precip":8.42,"windspeed":2.6,"solarradiation":342.22,"solarenergy":266.93,"uvindex":8.07,"cloudcover":13.7,"conditions":"clear"},{"DATE":"27-04-2024","POWER_DEMAND":2739.39,"temp":20.6,"tempmax":24.6,"tempmin":14.6,"humidity":64.08,"precip":8.9,"windspeed":2.38,"solarradiation":345.82,"solarenergy":269.74,"uvindex":7.9,"cloudcover":12.67,"conditions":"clear"},{"DATE":"28-04-2024","POWER_DEMAND":2749.3,"temp":20.7,"tempmax":24.7,"tempmin":14.7,"humidity":63.46,"precip":9.45,"windspeed":2.21,"solarradiation":349.03,"solarenergy":272.25,"uvindex":7.73,"cloudcover":11.8,"conditions":"clear"},{"DATE":"29-04-2024","POWER_DEMAND":2769.48,"temp":20.86,"tempmax":24.86,"tempmin":14.86,"humidity":62.82,"precip":10.05,"windspeed":2.09,"solarradiation":351.85,"solarenergy":274.44,"uvindex":7.54,"cloudcover":11.09,"conditions":"clear"}];
+const rowsPerPage = 15;
+let currentPage = 1;
+let filtered = [...dataset];
+
+function updateClock() {
+    document.getElementById("liveTime").textContent =
+        new Date().toLocaleTimeString("en-IN", { hour12: false });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+const fmt = (value, digits = 2) =>
+    Number(value).toLocaleString("en-IN", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+    });
+
+function renderTable() {
+    const start = (currentPage - 1) * rowsPerPage;
+    const pageRows = filtered.slice(start, start + rowsPerPage);
+    const body = document.getElementById("datasetBody");
+
+    body.innerHTML = pageRows.map(row => `
+        <tr>
+            <td>${row.DATE}</td>
+            <td class="demand-cell">${fmt(row.POWER_DEMAND)}</td>
+            <td>${fmt(row.temp)}</td>
+            <td>${fmt(row.tempmax)}</td>
+            <td>${fmt(row.tempmin)}</td>
+            <td>${fmt(row.humidity)}</td>
+            <td>${fmt(row.precip)}</td>
+            <td>${fmt(row.windspeed)}</td>
+            <td>${fmt(row.solarradiation)}</td>
+            <td>${fmt(row.solarenergy)}</td>
+            <td>${fmt(row.uvindex)}</td>
+            <td>${fmt(row.cloudcover)}</td>
+            <td><span class="condition-badge">${row.conditions}</span></td>
+        </tr>
+    `).join("");
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
+    document.getElementById("pageInfo").textContent =
+        `Page ${currentPage} of ${totalPages}`;
+    document.getElementById("prevBtn").disabled = currentPage === 1;
+    document.getElementById("nextBtn").disabled = currentPage === totalPages;
+    document.getElementById("resultCount").textContent =
+        `${filtered.length} MATCHES`;
+}
+
+document.getElementById("prevBtn").addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+    }
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+    const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderTable();
+    }
+});
+
+document.getElementById("tableSearch").addEventListener("input", event => {
+    const q = event.target.value.trim().toLowerCase();
+    filtered = dataset.filter(row =>
+        row.DATE.toLowerCase().includes(q) ||
+        row.conditions.toLowerCase().includes(q)
+    );
+    currentPage = 1;
+    renderTable();
+});
+
+function drawDemandChart() {
+    const svg = document.getElementById("demandChart");
+    const width = 900, height = 320;
+    const pad = { left: 55, right: 18, top: 18, bottom: 34 };
+    const values = dataset.map(d => Number(d.POWER_DEMAND));
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+
+    const x = i => pad.left + (i / (values.length - 1)) * (width - pad.left - pad.right);
+    const y = v => height - pad.bottom - ((v - min) / range) * (height - pad.top - pad.bottom);
+
+    let markup = "";
+
+    for (let i = 0; i < 5; i++) {
+        const value = min + (range * i / 4);
+        const yy = y(value);
+        markup += `<line class="chart-grid" x1="${pad.left}" y1="${yy}" x2="${width-pad.right}" y2="${yy}"></line>`;
+        markup += `<text class="chart-label" x="${pad.left-8}" y="${yy+3}" text-anchor="end">${Math.round(value).toLocaleString()}</text>`;
+    }
+
+    const points = values.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+    const area = `${pad.left},${height-pad.bottom} ${points} ${x(values.length-1)},${height-pad.bottom}`;
+
+    markup += `<polygon class="chart-area" points="${area}"></polygon>`;
+    markup += `<polyline class="chart-line" points="${points}"></polyline>`;
+
+    const sampleEvery = Math.ceil(values.length / 6);
+    for (let i = 0; i < values.length; i += sampleEvery) {
+        markup += `<circle class="chart-point" cx="${x(i)}" cy="${y(values[i])}" r="3"></circle>`;
+        markup += `<text class="chart-label" x="${x(i)}" y="${height-10}" text-anchor="middle">${dataset[i].DATE.slice(0,5)}</text>`;
+    }
+
+    const peakIndex = values.indexOf(max);
+    markup += `<circle class="chart-point" cx="${x(peakIndex)}" cy="${y(max)}" r="5"></circle>`;
+    markup += `<text class="chart-label" x="${x(peakIndex)}" y="${y(max)-10}" text-anchor="middle">PEAK</text>`;
+
+    svg.innerHTML = markup;
+}
+
+document.getElementById("downloadCsv").addEventListener("click", () => {
+    const headers = Object.keys(dataset[0]);
+    const csvRows = [
+        headers.join(","),
+        ...dataset.map(row => headers.map(h => {
+            const value = String(row[h] ?? "");
+            return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+        }).join(","))
+    ];
+
+    const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "energy_dataset.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+});
+renderTable();
+drawDemandChart();
+</script>
+</body>
+</html>

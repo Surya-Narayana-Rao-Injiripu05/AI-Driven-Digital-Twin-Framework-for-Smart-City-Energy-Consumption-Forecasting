@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="AI-Driven Digital Twin Framework for Smart City Energy Consumption Forecasting and Scenario-Based Decision Support"
+    >
+
+    <title>
+        EnergyTwin | New Delhi
+    </title>
+
+    <!-- Plotly -->
+    <script
+        src="https://cdn.plot.ly/plotly-2.35.2.min.js">
+    </script>
+
+    <!-- CSS -->
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+<div class="app-shell">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside
+        class="sidebar"
+        id="sidebar"
+    >
+
+        <!-- BRAND -->
+
+        <div class="brand">
+
+            <div class="brand-logo">
+                ⚡
+            </div>
+
+            <div class="brand-text">
+
+                <h1>
+                    ENERGY<span>TWIN</span>
+                </h1>
+
+                <p>
+                    SMART CITY AI
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <nav class="navigation">
+
+            <button
+                class="nav-item active"
+                data-page="dashboard"
+            >
+
+                <span class="nav-icon">
+                    ▦
+                </span>
+
+                <span style="font-size: medium;">
+                    Dashboard
+                </span>
+
+            </button>
+
+
+            <button
+                class="nav-item"
+                data-page="digital-twin"
+            >
+
+                <span class="nav-icon">
+                    ◈
+                </span>
+
+                <span style="font-size: medium;">
+                    Digital Twin
+                </span>
+
+            </button>
+
+
+            <button
+                class="nav-item"
+                data-page="forecast"
+            >
+
+                <span class="nav-icon">
+                    ↗
+                </span>
+
+                <span style="font-size: medium;">
+                    Energy Forecast
+                </span>
+
+            </button>
+
+
+            <button
+                class="nav-item"
+                data-page="scenarios"
+            >
+
+                <span class="nav-icon">
+                    ◇
+                </span>
+
+                <span style="font-size: medium;">
+                    Scenario Analysis
+                </span>
+
+            </button>
+            <button
+                class="nav-item"
+                data-page="reports"
+            >
+
+                <span class="nav-icon">
+                    ▤
+                </span>
+
+                <span style="font-size: medium;" >
+                    Reports
+                </span>
+
+            </button>
+
+        </nav>
+
+
+        <!-- SIDEBAR BOTTOM -->
+
+        <div class="sidebar-bottom">
+
+            <div class="system-status">
+
+                <span class="status-dot"></span>
+
+                Frontend Simulation
+
+            </div>
+
+
+            <button
+                class="nav-item"
+                data-page="settings"
+            >
+
+                <span class="nav-icon">
+                    ⚙
+                </span>
+
+                <span>
+                    Settings
+                </span>
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- =================================================
+             TOP BAR
+        ================================================== -->
+
+        <header class="topbar">
+
+
+            <button
+                class="mobile-menu"
+                id="mobileMenu"
+            >
+                ☰
+            </button>
+
+
+            <div class="location">
+
+                <span>
+                    SMART CITY ENERGY NETWORK
+                </span>
+
+                <h2>
+                    NEW DELHI
+                </h2>
+
+            </div>
+
+
+            <!-- SEARCH -->
+
+            <div class="search-box">
+
+                <span>
+                    ⌕
+                </span>
+
+                <input
+                    type="text"
+                    id="globalSearch"
+                    placeholder="Search zone, metric, scenario..."
+                >
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="top-actions">
+
+                <div class="clock">
+
+                    <strong id="clock">
+                        --:--:--
+                    </strong>
+
+                    <small id="dateLabel">
+                        --
+                    </small>
+
+                </div>
+
+
+                <button class="top-icon">
+                    ♢
+                </button>
+
+                <button class="top-icon">
+                    ⚙
+                </button>
+
+
+                <div class="ai-badge">
+
+                    AI
+
+                    <small>
+                        MODEL
+                    </small>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =================================================
+             PAGE CONTAINER
+        ================================================== -->
+
+        <div class="page-container">
+
+
+            <!-- =================================================
+                 DASHBOARD
+            ================================================== -->
+
+            <section
+                class="page active"
+                id="page-dashboard"
+            >
+
+
+                <!-- PAGE HEADING -->
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            AI-DRIVEN DIGITAL TWIN
+                        </span>
+
+                        <h1>
+                            Energy Consumption Dashboard
+                        </h1>
+
+                        <p>
+                            Forecast electricity consumption by zone
+                            and evaluate energy-planning scenarios.
+                        </p>
+
+                    </div>
+
+
+                    <div class="model-status">
+
+                        <span class="status-dot"></span>
+
+                        Forecast Engine Ready
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     KPI CARDS
+                ================================================== -->
+
+                <div class="kpi-grid">
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            Actual Demand
+                            <span>MW</span>
+                        </div>
+                        <div class="kpi-value" id="dashboardActualDemand">--</div>
+                        <div class="kpi-positive">Latest observed demand</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            Predicted Demand
+                            <span>MW</span>
+                        </div>
+                        <div class="kpi-value" id="dashboardPredictedDemand">--</div>
+                        <div class="kpi-warning">LSTM prediction</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            Prediction Error
+                            <span>%</span>
+                        </div>
+                        <div class="kpi-value" id="dashboardPredictionError">--</div>
+                        <div class="kpi-positive">Actual vs predicted</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            Renewable Share
+                            <span>%</span>
+                        </div>
+                        <div class="kpi-value" id="dashboardRenewableShare">--</div>
+                        <div class="kpi-positive">Solar + Hydro</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            Zones Monitored
+                            <span>COUNT</span>
+                        </div>
+                        <div class="kpi-value">08</div>
+                        <div class="kpi-neutral">Digital twin coverage</div>
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     DIGITAL TWIN + ENERGY MIX
+                ================================================== -->
+
+                <div class="dashboard-grid">
+
+
+                    <!-- DIGITAL TWIN -->
+
+                    <article class="panel digital-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+
+                                <h3>
+                                    City Energy Digital Twin
+                                </h3>
+
+                                <p>
+                                    Zone-level energy state and
+                                    simulated network flow
+                                </p>
+
+                            </div>
+
+
+                            <div class="legend">
+
+                                <span>
+                                    <i class="green"></i>
+                                    Normal
+                                </span>
+
+                                <span>
+                                    <i class="yellow"></i>
+                                    High Load
+                                </span>
+
+                                <span>
+                                    <i class="red"></i>
+                                    Critical
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CITY MAP -->
+
+                        <div class="city-twin">
+
+                            <div class="city-boundary"></div>
+
+
+                            <!-- NORTH -->
+
+                            <div
+                                class="zone zone-north"
+                                data-zone="North Delhi"
+                            >
+
+                                <span>
+                                    01
+                                </span>
+
+                                <strong>
+                                    NORTH
+                                </strong>
+
+                                <small>
+                                    680 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- NORTH WEST -->
+
+                            <div
+                                class="zone zone-northwest"
+                                data-zone="North West Delhi"
+                            >
+
+                                <span>
+                                    02
+                                </span>
+
+                                <strong>
+                                    NORTH WEST
+                                </strong>
+
+                                <small>
+                                    595 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- WEST -->
+
+                            <div
+                                class="zone zone-west"
+                                data-zone="West Delhi"
+                            >
+
+                                <span>
+                                    03
+                                </span>
+
+                                <strong>
+                                    WEST
+                                </strong>
+
+                                <small>
+                                    590 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- CENTRAL -->
+
+                            <div
+                                class="zone zone-central"
+                                data-zone="Central Delhi"
+                            >
+
+                                <span>
+                                    04
+                                </span>
+
+                                <strong>
+                                    CENTRAL
+                                </strong>
+
+                                <small>
+                                    774 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- EAST -->
+
+                            <div
+                                class="zone zone-east"
+                                data-zone="East Delhi"
+                            >
+
+                                <span>
+                                    05
+                                </span>
+
+                                <strong>
+                                    EAST
+                                </strong>
+
+                                <small>
+                                    650 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- SOUTH -->
+
+                            <div
+                                class="zone zone-south"
+                                data-zone="South Delhi"
+                            >
+
+                                <span>
+                                    06
+                                </span>
+
+                                <strong>
+                                    SOUTH
+                                </strong>
+
+                                <small>
+                                    675 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- SOUTH EAST -->
+
+                            <div
+                                class="zone zone-southeast"
+                                data-zone="South East Delhi"
+                            >
+
+                                <span>
+                                    07
+                                </span>
+
+                                <strong>
+                                    SOUTH EAST
+                                </strong>
+
+                                <small>
+                                    545 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- SOUTH WEST -->
+
+                            <div
+                                class="zone zone-southwest"
+                                data-zone="South West Delhi"
+                            >
+
+                                <span>
+                                    08
+                                </span>
+
+                                <strong>
+                                    SOUTH WEST
+                                </strong>
+
+                                <small>
+                                    760 MW
+                                </small>
+
+                            </div>
+
+
+                            <!-- ENERGY LINES -->
+
+                            <div class="energy-line line-a"></div>
+
+                            <div class="energy-line line-b"></div>
+
+                            <div class="energy-line line-c"></div>
+
+
+                            <div class="energy-node node-a"></div>
+
+                            <div class="energy-node node-b"></div>
+
+                            <div class="energy-node node-c"></div>
+
+
+                            <!-- CENTER -->
+
+                            <div class="map-title">
+
+                                <strong>
+                                    NEW DELHI
+                                </strong>
+
+                                <small>
+                                    ENERGY DIGITAL TWIN
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- RIGHT SIDE -->
+
+                    <div class="right-stack">
+
+
+                        <!-- ENERGY MIX -->
+
+                        <article class="panel">
+
+                            <div class="panel-header">
+
+                                <div>
+
+                                    <h3>
+                                        Consumption Mix
+                                    </h3>
+
+                                    <p>
+                                        Current simulated energy profile
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div
+                                id="mixChart"
+                                class="mix-chart"
+                            ></div>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     FORECAST + ZONES
+                ================================================== -->
+
+                <div class="two-column">
+
+
+                    <!-- FORECAST -->
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <div>
+
+                                <h3>
+                                    AI Energy Demand Prediction
+                                </h3>
+
+                                <p>
+                                    LSTM-based prediction using historical
+                                    energy demand and weather features
+                                </p>
+
+                            </div>
+
+                            <span class="ai-chip">
+                                PREDICTION
+                            </span>
+
+                        </div>
+
+
+                        <div
+                            id="demandChart"
+                            class="chart"
+                        ></div>
+
+                    </article>
+
+
+
+                    <!-- ZONES -->
+
+                    
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 DIGITAL TWIN PAGE
+            ================================================== -->
+
+            <section
+                class="page"
+                id="page-digital-twin"
+            >
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            DIGITAL TWIN
+                        </span>
+
+                        <h1>
+                            Smart City Energy Model
+                        </h1>
+
+                        <p>
+                            Interactive representation of
+                            city energy consumption.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="twin-layout">
+
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <div>
+
+                                <h3>
+                                    City Energy Network
+                                </h3>
+
+                                <p>
+                                    Digital representation
+                                    of city zones
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="city-twin twin-large">
+
+                            <div class="city-boundary"></div>
+
+                            <div class="zone zone-north">
+                                <span>01</span>
+                                <strong>NORTH</strong>
+                                <small>680 MW</small>
+                            </div>
+
+                            <div class="zone zone-northwest">
+                                <span>02</span>
+                                <strong>NORTH WEST</strong>
+                                <small>595 MW</small>
+                            </div>
+
+                            <div class="zone zone-west">
+                                <span>03</span>
+                                <strong>WEST</strong>
+                                <small>590 MW</small>
+                            </div>
+
+                            <div class="zone zone-central">
+                                <span>04</span>
+                                <strong>CENTRAL</strong>
+                                <small>774 MW</small>
+                            </div>
+
+                            <div class="zone zone-east">
+                                <span>05</span>
+                                <strong>EAST</strong>
+                                <small>650 MW</small>
+                            </div>
+
+                            <div class="zone zone-south">
+                                <span>06</span>
+                                <strong>SOUTH</strong>
+                                <small>675 MW</small>
+                            </div>
+
+                            <div class="zone zone-southeast">
+                                <span>07</span>
+                                <strong>SOUTH EAST</strong>
+                                <small>545 MW</small>
+                            </div>
+
+                            <div class="zone zone-southwest">
+                                <span>08</span>
+                                <strong>SOUTH WEST</strong>
+                                <small>760 MW</small>
+                            </div>
+
+                            <div class="energy-line line-a"></div>
+                            <div class="energy-line line-b"></div>
+                            <div class="energy-line line-c"></div>
+
+                        </div>
+
+                    </article>
+
+
+
+                    <!-- SELECTED ZONE -->
+
+                    <aside class="panel">
+
+                        <div class="panel-header">
+
+                            <div>
+
+                                <h3>
+                                    Selected Zone
+                                </h3>
+
+                                <p>
+                                    Digital twin telemetry
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="selected-zone">
+
+                            <span>
+                                ZONE 04
+                            </span>
+
+                            <h2>
+                                Central Delhi
+                            </h2>
+
+                            <div class="status-pill">
+                                HIGH LOAD
+                            </div>
+
+                        </div>
+
+
+                        <div class="metrics">
+
+                            <div>
+                                <span>
+                                    Current consumption
+                                </span>
+
+                                <strong>
+                                    760 MW
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Predicted peak
+                                </span>
+
+                                <strong>
+                                    864 MW
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Peak time
+                                </span>
+
+                                <strong>
+                                    18:30
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Forecast confidence
+                                </span>
+
+                                <strong>
+                                    98%
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 FORECAST PAGE
+            ================================================== -->
+
+            <section
+                class="page"
+                id="page-forecast"
+            >
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            MACHINE LEARNING FORECASTING
+                        </span>
+
+                        <h1>
+                            Energy Consumption Forecast
+                        </h1>
+
+                        <p>
+                            Predict future energy demand using
+                            historical city data.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CONTROLS -->
+
+                <div class="forecast-controls panel">
+
+                    <label>
+
+                        Zone
+
+                        <select id="forecastZone">
+
+                            <option>
+                                All Delhi
+                            </option>
+
+                            <option>
+                                North Delhi
+                            </option>
+
+                            <option>
+                                Central Delhi
+                            </option>
+
+                            <option>
+                                South Delhi
+                            </option>
+
+                            <option>
+                                East Delhi
+                            </option>
+
+                        </select>
+
+                    </label>
+
+
+                    <label>
+
+                        Forecast Horizon
+
+                        <select id="forecastHorizon">
+
+                            <option>
+                                24 Hours
+                            </option>
+
+                            <option>
+                                7 Days
+                            </option>
+
+                            <option>
+                                30 Days
+                            </option>
+
+                        </select>
+
+                    </label>
+
+
+                    <button
+                        class="primary-button"
+                        id="runForecast"
+                    >
+                        Run Forecast
+                    </button>
+
+                </div>
+
+
+                <!-- FORECAST KPIs -->
+
+                <div class="forecast-summary">
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            Actual Demand
+                            <span>MW</span>
+                        </div>
+                        <div class="kpi-value" id="forecastActualDemand">--</div>
+                        <div class="kpi-positive">Latest observed value</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            AI Predicted Demand
+                            <span>MW</span>
+                        </div>
+                        <div class="kpi-value" id="forecastPredictedDemand">--</div>
+                        <div class="kpi-warning">LSTM prediction</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-title">
+                            Prediction Error
+                            <span>%</span>
+                        </div>
+                        <div class="kpi-value" id="forecastError">--</div>
+                        <div class="kpi-positive">Absolute percentage error</div>
+                    </div>
+
+                </div>
+
+
+                <!-- CHART -->
+
+                <article class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <h3>
+                                Forecast Curve
+                            </h3>
+
+                            <p>
+                                Actual vs AI predicted consumption
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="forecastPageChart"
+                        class="large-chart"
+                    ></div>
+
+                </article>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 SCENARIOS
+            ================================================== -->
+
+            <section
+                class="page"
+                id="page-scenarios"
+            >
+
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">
+                            SCENARIO-BASED DECISION SUPPORT
+                        </span>
+                        <h1>Energy Planning Scenarios</h1>
+                        <p>Evaluate alternative city energy-demand conditions using the AI predicted demand.</p>
+                    </div>
+                </div>
+
+                <div class="scenario-grid">
+
+                    <button class="scenario-card active" data-scenario="baseline" data-factor="1" data-name="Baseline">
+                        <span>◉</span>
+                        <h2><span style="color: white;">Baseline</span></h2>
+                        <small>AI predicted demand</small>
+                        <b id="scenarioBaseline">--</b>
+                    </button>
+
+                    <button class="scenario-card" data-scenario="heatwave" data-factor="1.12" data-name="Heat Wave">
+                        <span>☀</span>
+                        <h2><span style="color: white;">Heat Wave</span></h2>
+                        <small>Higher cooling demand</small>
+                        <b id="scenarioHeat">--</b>
+                    </button>
+
+                    <button class="scenario-card" data-scenario="solar" data-factor="0.88" data-name="Solar Surge">
+                        <span>✦</span>
+                        <h2><span style="color: white;">Solar Surge</span></h2>
+                        <small>Increased renewable generation</small>
+                        <b id="scenarioSolar">--</b>
+                    </button>
+
+                    <button class="scenario-card" data-scenario="population" data-factor="1.07" data-name="Population Growth">
+                        <span>◎</span>
+                        <h2><span style="color: white;">Population Growth</span></h2>
+                        <small>Higher long-term demand</small>
+                        <b id="scenarioPopulation">--</b>
+                    </button>
+
+                </div>
+
+                <article class="panel scenario-result">
+
+                    <div class="scenario-heading">
+                        <div>
+                            <span style="font-size:small;">SELECTED SCENARIO</span>
+                            <h1 id="scenarioTitle" >Baseline</h1>
+                            <p id="scenarioDescription">Current AI predicted demand and optimized energy supply mix.</p>
+                        </div>
+                        <div class="status-pill" id="scenarioStatus">STABLE</div>
+                    </div>
+
+                    <div class="scenario-metrics" id="scenarioMetrics">
+                        <div>
+                            <span>Scenario Demand</span>
+                            <strong id="scenarioPeak">--</strong>
+                        </div>
+                        <div>
+                            <span>Grid Stress</span>
+                            <strong id="scenarioStress">--</strong>
+                        </div>
+                        <div>
+                            <span>Renewable Share</span>
+                            <strong id="scenarioRenewable">--</strong>
+                        </div>
+                        <div>
+                            <span>Optimization Potential</span>
+                            <strong id="scenarioSaving">--</strong>
+                        </div>
+                    </div>
+
+                    <div id="scenarioChart" class="chart"></div>
+
+                </article>
+
+            </section>
+
+            <!-- =================================================
+                 REPORTS
+            ================================================== -->
+
+            <section
+                class="page"
+                id="page-reports"
+            >
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            PROJECT REPORTING
+                        </span>
+
+                        <h1>
+                            Reports
+                        </h1>
+
+                        <p>
+                            Energy consumption and forecasting reports.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="report-grid" id="reportGrid">
+
+
+                    <article class="report-card" data-report="consumption">
+
+
+                        <h2>
+                           Consumption Report
+                        </h2>
+
+                        <p>
+                            Zone-wise consumption summary and trends.
+                        </p>
+
+                       <button 
+                            class="secondary-button" 
+                            data-report="consumption"
+                            onclick="window.location.href='energy_dataset.html'">
+                            View Report
+                        </button>
+
+                    </article>
+
+
+
+                    <article class="report-card" data-report="forecast">
+
+                       
+
+                        <h2>
+                            Forecast Report
+                        </h2>
+
+                        <p>
+                            Predicted demand and model confidence.
+                        </p>
+
+                        <button class="secondary-button" data-report="forecast">
+                            View Report
+                        </button>
+
+                    </article>
+
+
+
+                    <article class="report-card" data-report="scenario">
+
+                        <h2>
+                            Scenario Report
+                        </h2>
+
+                        <p>
+                            Comparison of energy planning scenarios.
+                        </p>
+
+                        <button class="secondary-button" data-report="scenario">
+                            View Report
+                        </button>
+
+                    </article>
+
+                </div>
+
+                <article class="panel report-view" id="reportDetail">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <h3 id="reportTitle">
+                                Energy Consumption Report
+                            </h3>
+
+                            <p id="reportSubtitle">
+                                Current city overview
+                            </p>
+
+                        </div>
+
+                        <button class="secondary-button" id="downloadReportBtn">
+                            Download CSV
+                        </button>
+
+                    </div>
+
+                    <div class="report-content" id="reportContent"></div>
+
+                </article>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 SETTINGS
+            ================================================== -->
+
+            <section
+                class="page"
+                id="page-settings"
+            >
+
+                <div class="page-heading">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            SYSTEM CONFIGURATION
+                        </span>
+
+                        <h1>
+                            Settings
+                        </h1>
+
+                        <p>
+                            Configure the digital twin interface.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <article class="panel settings">
+
+
+                    <div class="setting">
+
+                        <div>
+
+                            <strong>
+                                Digital Twin Animation
+                            </strong>
+
+                            <small>
+                                Display simulated energy flow.
+                            </small>
+
+                        </div>
+
+                        <label class="switch">
+
+                            <input
+                                type="checkbox"
+                                checked
+                            >
+
+                            <span></span>
+
+                        </label>
+
+                    </div>
+
+
+
+                    <div class="setting">
+
+                        <div>
+
+                            <strong>
+                                AI Forecast Layer
+                            </strong>
+
+                            <small>
+                                Display prediction values.
+                            </small>
+
+                        </div>
+
+                        <label class="switch">
+
+                            <input
+                                type="checkbox"
+                                checked
+                            >
+
+                            <span></span>
+
+                        </label>
+
+                    </div>
+
+
+
+                    <div class="setting">
+
+                        <div>
+
+                            <strong>
+                                Scenario Analysis
+                            </strong>
+
+                            <small>
+                                Enable scenario decision support.
+                            </small>
+
+                        </div>
+
+                        <label class="switch">
+
+                            <input
+                                type="checkbox"
+                                checked
+                            >
+
+                            <span></span>
+
+                        </label>
+
+                    </div>
+
+
+                </article>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="data/project_data.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+
+/* ============================================================
+   REAL BACKEND ENERGY STATE
+   Flask: http://127.0.0.1:5000/api/energy-state
+============================================================ */
+
+let energyState = null;
+
+function formatMW(value) {
+    if (value === null || value === undefined || isNaN(value)) return "--";
+    return Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+}
+
+async function loadEnergyState() {
+    try {
+        const response = await fetch("http://127.0.0.1:5000/api/energy-state");
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(result.error || "Energy API failed");
+        }
+
+        energyState = result.data;
+
+        updateDashboardFromAPI();
+        updateForecastFromAPI();
+        updateScenarioCards();
+        updateMixChart();
+        updateDashboardDemandChart();
+        selectScenario("baseline");
+
+    } catch (error) {
+        console.error("Energy API error:", error);
+        showAPIError();
+    }
+}
+
+function updateDashboardFromAPI() {
+    if (!energyState) return;
+
+    setText("dashboardActualDemand", formatMW(energyState.actual_demand));
+    setText("dashboardPredictedDemand", formatMW(energyState.predicted_demand));
+    setText("dashboardPredictionError", Number(energyState.prediction_error).toFixed(2));
+    setText("dashboardRenewableShare", Number(energyState.renewable_share).toFixed(2));
+}
+
+function updateForecastFromAPI() {
+    if (!energyState) return;
+
+    setText("forecastActualDemand", formatMW(energyState.actual_demand));
+    setText("forecastPredictedDemand", formatMW(energyState.predicted_demand));
+    setText("forecastError", Number(energyState.prediction_error).toFixed(2));
+
+    drawForecastChart();
+}
+
+function drawForecastChart() {
+    const chart = document.getElementById("forecastPageChart");
+    if (!chart || !energyState || typeof Plotly === "undefined") return;
+
+    const data = [
+        {
+            x: [energyState.date],
+            y: [energyState.actual_demand],
+            name: "Actual Demand",
+            type: "bar"
+        },
+        {
+            x: [energyState.date],
+            y: [energyState.predicted_demand],
+            name: "AI Predicted Demand",
+            type: "bar"
+        }
+    ];
+
+    const layout = {
+        title: "Actual vs AI Predicted Demand",
+        barmode: "group",
+        xaxis: { title: "Date" },
+        yaxis: { title: "Power Demand (MW)" },
+        margin: { t: 55, r: 20, b: 55, l: 65 },
+        paper_bgcolor: "transparent",
+        plot_bgcolor: "transparent",
+        legend: { orientation: "h" }
+    };
+
+    Plotly.react(chart, data, layout, { responsive: true, displayModeBar: false });
+}
+
+function updateDashboardDemandChart() {
+    const chart = document.getElementById("demandChart");
+    if (!chart || !energyState || typeof Plotly === "undefined") return;
+
+    const actual = Number(energyState.actual_demand);
+    const predicted = Number(energyState.predicted_demand);
+
+    const data = [
+        {
+            x: [energyState.date],
+            y: [actual],
+            name: "Actual",
+            type: "bar"
+        },
+        {
+            x: [energyState.date],
+            y: [predicted],
+            name: "AI Predicted",
+            type: "bar"
+        }
+    ];
+
+    const layout = {
+        title: "AI Energy Demand Prediction",
+        barmode: "group",
+        xaxis: { title: "Date" },
+        yaxis: { title: "Demand (MW)" },
+        margin: { t: 50, r: 20, b: 50, l: 60 },
+        paper_bgcolor: "transparent",
+        plot_bgcolor: "transparent",
+        legend: { orientation: "h" }
+    };
+
+    Plotly.react(chart, data, layout, { responsive: true, displayModeBar: false });
+}
+
+function updateMixChart() {
+    const chart = document.getElementById("mixChart");
+    if (!chart || !energyState || typeof Plotly === "undefined") return;
+
+    const data = [{
+        values: [
+            Number(energyState.solar_used),
+            Number(energyState.hydro_used),
+            Number(energyState.grid_used)
+        ],
+        labels: ["Solar", "Hydro", "Grid"],
+        type: "pie",
+        hole: 0.55,
+        textinfo: "label+percent",
+        hovertemplate: "%{label}: %{value:.2f} MW<extra></extra>"
+    }];
+
+    const layout = {
+        title: "Optimized Energy Mix",
+        margin: { t: 45, r: 10, b: 10, l: 10 },
+        paper_bgcolor: "transparent",
+        showlegend: true,
+        legend: { orientation: "h" }
+    };
+
+    Plotly.react(chart, data, layout, { responsive: true, displayModeBar: false });
+}
+
+function updateScenarioCards() {
+    if (!energyState) return;
+
+    const demand = Number(energyState.predicted_demand);
+
+    setText("scenarioBaseline", formatMW(demand) + " MW");
+    setText("scenarioHeat", formatMW(demand * 1.12) + " MW");
+    setText("scenarioSolar", formatMW(demand * 0.88) + " MW");
+    setText("scenarioPopulation", formatMW(demand * 1.07) + " MW");
+}
+
+function selectScenario(scenario) {
+    if (!energyState) return;
+
+    const baseDemand = Number(energyState.predicted_demand);
+    const baseGrid = Number(energyState.grid_used);
+    const baseSolar = Number(energyState.solar_used);
+    const baseHydro = Number(energyState.hydro_used);
+
+    const configs = {
+        baseline: { factor: 1, name: "Baseline", description: "Current AI predicted demand and optimized energy supply mix." },
+        heatwave: { factor: 1.12, name: "Heat Wave", description: "Simulates increased electricity demand caused by higher cooling requirements." },
+        solar: { factor: 0.88, name: "Solar Surge", description: "Simulates increased renewable generation and reduced grid dependency." },
+        population: { factor: 1.07, name: "Population Growth", description: "Simulates increased long-term electricity demand caused by population growth." }
+    };
+
+    const cfg = configs[scenario] || configs.baseline;
+    const demand = baseDemand * cfg.factor;
+
+    let solar = baseSolar;
+    let hydro = baseHydro;
+    let grid = baseGrid;
+
+    if (scenario === "solar") {
+        solar = Math.min(demand * 0.40, baseSolar * 1.25);
+        hydro = Math.min(baseHydro, demand * 0.30);
+        grid = Math.max(demand - solar - hydro, 0);
+    } else {
+        solar = Math.min(baseSolar, demand);
+        hydro = Math.min(baseHydro, Math.max(demand - solar, 0));
+        grid = Math.max(demand - solar - hydro, 0);
+    }
+
+    const gridStress = demand > 0 ? (grid / demand) * 100 : 0;
+    const renewableShare = demand > 0 ? ((solar + hydro) / demand) * 100 : 0;
+    const optimizationPotential = Math.max(demand - (solar + hydro), 0);
+
+    setText("scenarioTitle", cfg.name);
+    setText("scenarioDescription", cfg.description);
+    setText("scenarioPeak", formatMW(demand) + " MW");
+    setText("scenarioStress", gridStress.toFixed(1) + "%");
+    setText("scenarioRenewable", renewableShare.toFixed(1) + "%");
+    setText("scenarioSaving", formatMW(optimizationPotential) + " MW");
+
+    const status = document.getElementById("scenarioStatus");
+    if (status) {
+        status.textContent = gridStress >= 80 ? "HIGH STRESS" : gridStress >= 60 ? "MODERATE" : "STABLE";
+    }
+
+    document.querySelectorAll(".scenario-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.scenario === scenario);
+    });
+
+    drawScenarioChart(solar, hydro, grid);
+}
+
+function drawScenarioChart(solar, hydro, grid) {
+    const chart = document.getElementById("scenarioChart");
+    if (!chart || typeof Plotly === "undefined") return;
+
+    const data = [{
+        values: [solar, hydro, grid],
+        labels: ["Solar", "Hydro", "Grid"],
+        type: "pie",
+        hole: 0.45,
+        textinfo: "label+percent",
+        hovertemplate: "%{label}: %{value:.2f} MW<extra></extra>"
+    }];
+
+    const layout = {
+        title: "Scenario Energy Mix",
+        margin: { t: 50, r: 20, b: 20, l: 20 },
+        paper_bgcolor: "transparent",
+        showlegend: true,
+        legend: { orientation: "h" }
+    };
+
+    Plotly.react(chart, data, layout, { responsive: true, displayModeBar: false });
+}
+
+function showAPIError() {
+    [
+        "dashboardActualDemand", "dashboardPredictedDemand",
+        "dashboardPredictionError", "dashboardRenewableShare",
+        "forecastActualDemand", "forecastPredictedDemand", "forecastError"
+    ].forEach(id => setText(id, "API Error"));
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".scenario-card").forEach(card => {
+        card.addEventListener("click", function () {
+            selectScenario(this.dataset.scenario);
+        });
+    });
+
+    const runForecast = document.getElementById("runForecast");
+    if (runForecast) {
+        runForecast.addEventListener("click", function () {
+            loadEnergyState();
+        });
+    }
+
+    loadEnergyState();
+});
+
+</script>
+
+</body>
+
+</html>
